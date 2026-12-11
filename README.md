@@ -1,5 +1,37 @@
 # TotpAuthSharp
+
+[![NuGet](https://img.shields.io/nuget/v/TotpAuthSharp?label=NuGet)](https://www.nuget.org/packages/TotpAuthSharp)
+[![Downloads](https://img.shields.io/nuget/dt/TotpAuthSharp?label=downloads)](https://www.nuget.org/packages/TotpAuthSharp)
+[![CI](https://github.com/SmithSoft-Studios/TotpAuthSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/SmithSoft-Studios/TotpAuthSharp/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/SmithSoft-Studios/TotpAuthSharp/blob/main/LICENSE)
+
 .NET 10 library for generating and validating time-based one-time password (TOTP) authentication, compatible with Google Authenticator, Microsoft Authenticator and other RFC 6238 apps.
+
+**Website:** [totpauthsharp.smithsoft.co.za](https://totpauthsharp.smithsoft.co.za/)
+
+```shell
+dotnet add package TotpAuthSharp
+```
+
+Two-factor sign-in in a few lines: make a secret, show its QR code, check the code the user types.
+
+```C#
+using TotpAuthSharp;
+using TotpAuthSharp.Helper;
+
+// Enrol: make a secret, keep it with the user, and show them the QR code to scan.
+string secret = TotpSecret.Generate();
+var setup = new TotpSetupGenerator(new ZXingQrCodeGenerator()).Generate("My App", "jane@example.com", secret);
+File.WriteAllBytes("totp-qr.png", setup.QrCodeImageBytes);   // or type in setup.ManualSetupKey
+
+// Sign in: check the six digits the user typed.
+var generator = new TotpGenerator();
+var validator = new TotpValidator(generator);
+bool ok = validator.Validate(secret, "012 345");             // spaces are ignored
+```
+
+QR codes are drawn on your own machine: the secret is never sent anywhere. For ASP.NET Core dependency injection,
+replay protection and unit testing, see the [usage samples](#usage-samples).
 
 # Based On Library
 https://github.com/damirkusar/AspNetCore.Totp AspNetCore.Totp
