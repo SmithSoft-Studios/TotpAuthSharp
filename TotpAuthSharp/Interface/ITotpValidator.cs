@@ -1,5 +1,6 @@
 using System;
 using TotpAuthSharp.Helper;
+using TotpAuthSharp.Models;
 
 namespace TotpAuthSharp.Interface;
 
@@ -84,4 +85,22 @@ public interface ITotpValidator
     /// <exception cref="NotSupportedException">The implementation does not support <see cref="TotpKey" />.</exception>
     bool TryValidate(TotpKey key, string? clientTotp, out long matchedTimeStep, int timeToleranceInSeconds = 60) =>
         throw new NotSupportedException($"{GetType().Name} does not implement {nameof(TryValidate)} for {nameof(TotpKey)}.");
+
+    /// <summary>
+    /// Checks a TOTP typed by the user and rejects one that has already been used (RFC 6238 section 5.2). After a
+    /// successful sign-in, store <see cref="TotpResult.TimeStep" /> as the user's last used time step.
+    /// </summary>
+    /// <param name="key">User's key. Same as used to create the setup.</param>
+    /// <param name="clientTotp">The code as entered by the user. Spaces are ignored and it must be exactly six digits.</param>
+    /// <param name="lastUsedTimeStep">The time step stored at the user's last successful sign-in, or null if there is none.</param>
+    /// <param name="timeToleranceInSeconds">How far either side of now to accept codes. Default is 60.</param>
+    /// <returns>Whether the code is valid, invalid or already used.</returns>
+    /// <exception cref="NotSupportedException">The implementation does not support <see cref="TotpKey" />.</exception>
+    TotpResult Verify(TotpKey key, string? clientTotp, long? lastUsedTimeStep, int timeToleranceInSeconds = 60)
+    {
+        if (!TryValidate(key, clientTotp, out var timeStep, timeToleranceInSeconds))
+            return new TotpResult(TotpStatus.Invalid);
+
+        return new TotpResult(timeStep <= lastUsedTimeStep ? TotpStatus.AlreadyUsed : TotpStatus.Valid, timeStep);
+    }
 }

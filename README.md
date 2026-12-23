@@ -40,6 +40,16 @@ https://github.com/damirkusar/AspNetCore.Totp AspNetCore.Totp
 
 # What's New
 
+## 3.2.0
+
+Everything here is an addition. Code written for earlier 3.x versions behaves the same.
+
+- **Built-in replay protection.** `Verify` checks a code and says whether it is `Valid`, `Invalid` or `AlreadyUsed`. See [sample 5](#5-validate-a-code-at-sign-in-with-replay-protection).
+- **Recovery codes** for users who lose their phone: `RecoveryCodes.Generate`, `Hash` and `TryMatch`. See [sample 9](#9-recovery-codes).
+- **One-line setup for ASP.NET Core:** `builder.Services.AddTotpAuth()`. Services you register yourself are kept.
+- **Naming and compatibility rules** for contributors, in [CONTRIBUTING.md](https://github.com/SmithSoft-Studios/TotpAuthSharp/blob/main/CONTRIBUTING.md).
+- **Dependencies:** SkiaSharp and `SkiaSharp.NativeAssets.Linux.NoDependencies` 4.159.0, ZXing.Net.Bindings.SkiaSharp 0.16.25, and `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0 or later, which ASP.NET Core apps already have.
+
 ## 3.1.0
 
 Everything here is an addition. Code written for 3.0 behaves the same, and enrolled users are unaffected.
@@ -155,6 +165,7 @@ TotpAuthSharp
 - `CLASS` TotpSetupGenerator
 - `CLASS` TotpSecret
 - `STRUCT` TotpKey
+- `CLASS` RecoveryCodes
 
 TotpAuthSharp.Helper
 - `CLASS` SkiaQrCodeGenerator (implements `IQrCodeGenerator`)
@@ -164,6 +175,8 @@ TotpAuthSharp.Helper
 TotpAuthSharp.Models
 - `CLASS` TotpSetup
 - `CLASS` TotpSetupOptions
+- `STRUCT` TotpResult
+- `ENUM` TotpStatus
 - `CLASS` QrCodeImage
 
 TotpAuthSharp.Interface
@@ -221,7 +234,7 @@ Description: Checks a code entered by the user against the codes valid now.
 ```C#
 var validator = new TotpValidator(new TotpGenerator());
 bool ok = validator.Validate(key, "012 345");                                   // from a TotpKey
-bool okOnce = validator.TryValidate(key, "012 345", out long usedTimeStep);     // for replay protection
+TotpResult result = validator.Verify(key, "012 345", lastUsedTimeStep);         // with replay protection
 bool valid = validator.Validate(accountSecretKey, 12345);
 bool validText = validator.Validate(accountSecretKey, "012 345");   // text: spaces ignored, six digits required
 bool fresh = validator.TryValidate(accountSecretKey, 12345, out long timeStep); // for replay protection
@@ -289,18 +302,16 @@ var setup = setupGenerator.Generate(
 All the classes are stateless, so singletons are safe.
 
 ```C#
-using TotpAuthSharp;
 using TotpAuthSharp.Helper;
 using TotpAuthSharp.Interface;
-
-builder.Services.AddSingleton<ITotpGenerator, TotpGenerator>();
-builder.Services.AddSingleton<ITotpValidator, TotpValidator>();
 
 // Optional: pick the QR generator. Without this line, SkiaQrCodeGenerator is used.
 builder.Services.AddSingleton<IQrCodeGenerator, ZXingQrCodeGenerator>();
 
-builder.Services.AddSingleton<ITotpSetupGenerator, TotpSetupGenerator>();
+builder.Services.AddTotpAuth();   // ITotpGenerator, ITotpValidator and ITotpSetupGenerator
 ```
+
+Anything you register yourself is kept, including a `TimeProvider` to use as the clock. Registering each service by hand, as in earlier versions, still works.
 
 ### 2. Enrol a user
 
@@ -369,16 +380,25 @@ A code stays valid for its whole time window, so someone who sees it could reuse
 app.MapPost("/2fa/verify", (ITotpValidator validator, CodeRequest request) =>
 {
     var key = TotpKey.FromBase32("...");   // load the confirmed key for the current user
-    long lastUsedTimeStep = -1;            // load the user's last used time step (-1 if none)
+    long? lastUsedTimeStep = null;         // load the user's last used time step (null if none)
 
-    if (!validator.TryValidate(key, request.Code, out var timeStep)
-        || timeStep <= lastUsedTimeStep)
+    var result = validator.Verify(key, request.Code, lastUsedTimeStep);
+    if (!result.IsValid)                   // result.Status says whether it was Invalid or AlreadyUsed
         return Results.Unauthorized();
 
-    // Save timeStep as the user's last used time step here.
+    // Save result.TimeStep as the user's last used time step here, and sign in only if that succeeds (see below).
     return Results.Ok();
 });
 ```
+
+Two requests with the same code can arrive at the same moment, and both would pass the check. Let the database decide: sign the user in only if this changes one row.
+
+```sql
+UPDATE Users SET LastUsedTimeStep = @timeStep
+WHERE Id = @id AND (LastUsedTimeStep IS NULL OR LastUsedTimeStep < @timeStep)
+```
+
+Also limit the number of attempts per user. Six digits can be guessed by a program that is allowed to keep trying.
 
 ### 6. Without dependency injection (console app or script)
 
@@ -527,6 +547,34 @@ export class TwoFactorSetupComponent {
 
 If your API uses cookies for sign-in, protect these POST endpoints against cross-site request forgery as you would any other. If you would rather not draw the QR code in the browser, return `setup.QrCodeImage` as in sample 2 and use it as the `src` of an `<img>`.
 
+### 9. Recovery codes
+
+Give users a set of single-use codes when they switch two-factor authentication on, for when they lose their phone. Show the codes once and store only the hashes.
+
+```C#
+app.MapPost("/2fa/recovery-codes", () =>
+{
+    var codes = RecoveryCodes.Generate();                      // 10 codes such as "K7QF-2MXA-9TRC-W4HP"
+    var hashes = codes.Select(RecoveryCodes.Hash).ToList();
+    // Replace the signed-in user's stored hashes with these here.
+
+    return Results.Ok(codes);
+});
+
+app.MapPost("/2fa/recover", (CodeRequest request) =>
+{
+    string[] hashes = [];   // load the user's stored hashes
+
+    if (!RecoveryCodes.TryMatch(request.Code, hashes, out var matchedHash))
+        return Results.Unauthorized();
+
+    // Delete matchedHash here, and sign in only if that removed one row, so each code works once.
+    return Results.Ok();
+});
+```
+
+Capitals, spaces and hyphens do not matter, and a typed O, I or L is read as the digit it looks like. Require sign-in for the first endpoint, and limit attempts on the second.
+
 ### Example Implementation
 
 ```C#
@@ -597,6 +645,9 @@ namespace AuthApi.Controllers
     }
 }
 ```
+
+# Contributing
+See [CONTRIBUTING.md](https://github.com/SmithSoft-Studios/TotpAuthSharp/blob/main/CONTRIBUTING.md) for the compatibility and naming rules.
 
 # License
 [MIT License](License.md)

@@ -30,7 +30,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Golden\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Golden\*.*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\CONTRIBUTING.md" Link="CONTRIBUTING.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

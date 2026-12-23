@@ -49,7 +49,7 @@ Retrying is safe: pushes use `--skip-duplicate`, and an existing GitHub release 
 
 ## After a major release
 
-Package validation (`EnablePackageValidation` in the project file) compares the public API with the previous release, `PackageValidationBaselineVersion`. After publishing a new version, set the baseline to that version so the next release is checked against it. When you do, delete `CompatibilitySuppressions.xml`, because its entries only apply to the old baseline.
+Package validation (`EnablePackageValidation` in the project file) compares the public API with the previous release, `PackageValidationBaselineVersion`. After publishing a new version, set the baseline to that version so the next release is checked against it. `TotpAuthSharp.Tests/Golden/public-api.txt` needs no change at that point: it is updated in the pull request that adds the members. When you do, delete `CompatibilitySuppressions.xml`, because its entries only apply to the old baseline.
 
 ## Publishing by hand
 

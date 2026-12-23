@@ -1,6 +1,7 @@
 using System;
 using TotpAuthSharp.Helper;
 using TotpAuthSharp.Interface;
+using TotpAuthSharp.Models;
 
 namespace TotpAuthSharp;
 
@@ -70,6 +71,15 @@ public class TotpValidator : ITotpValidator
         matchedTimeStep = -1;
         return TotpCodeFormat.TryParse(clientTotp, out var code)
                && TryValidate(accountSecretKey, code, out matchedTimeStep, timeToleranceInSeconds);
+    }
+
+    /// <inheritdoc />
+    public TotpResult Verify(TotpKey key, string? clientTotp, long? lastUsedTimeStep, int timeToleranceInSeconds = 60)
+    {
+        if (!TryValidate(key, clientTotp, out var timeStep, timeToleranceInSeconds))
+            return new TotpResult(TotpStatus.Invalid);
+
+        return new TotpResult(timeStep <= lastUsedTimeStep ? TotpStatus.AlreadyUsed : TotpStatus.Valid, timeStep);
     }
 
     /// <inheritdoc />
