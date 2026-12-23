@@ -27,4 +27,8 @@
     <ProjectReference Include="..\TotpAuthSharp\TotpAuthSharp.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Golden\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

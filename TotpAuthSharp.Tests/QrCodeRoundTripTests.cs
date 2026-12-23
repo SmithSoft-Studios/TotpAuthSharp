@@ -80,10 +80,23 @@ public class QrCodeRoundTripTests
     }
 
     [Theory]
-    [MemberData(nameof(AllProducers))]
-    public void Generator_ScansWithNonSquareSize(string producer)
+    [InlineData(Skia, 250, 400)]
+    [InlineData(Skia, 400, 250)]
+    [InlineData(ZXing, 250, 400)]
+    [InlineData(ZXing, 400, 250)]
+    public void Generator_NonSquareSize_ScansAndIsCentredOnWhite(string producer, int width, int height)
     {
-        var png = GeneratorFor(producer).Generate(TypicalProvisionUrl, 250, 400);
+        var png = GeneratorFor(producer).Generate(TypicalProvisionUrl, width, height);
+
+        using var bitmap = SKBitmap.Decode(png);
+        Assert.Equal((width, height), (bitmap.Width, bitmap.Height));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(0, 0));
+        Assert.Equal(SKColors.White, bitmap.GetPixel(width - 1, height - 1));
+
+        var dark = DarkBounds(bitmap);
+        Assert.InRange(dark.Left - (width - dark.Right), -2, 2);
+        Assert.InRange(dark.Top - (height - dark.Bottom), -2, 2);
+        Assert.InRange(dark.Width - dark.Height, -2, 2);
 
         Assert.Equal(TypicalProvisionUrl, DecodeWithOtherLibrary(producer, png));
     }
@@ -164,6 +177,25 @@ public class QrCodeRoundTripTests
 
         var validator = new TotpValidator(new TotpGenerator());
         Assert.True(validator.Validate(accountSecretKey, code));
+    }
+
+    private static SKRectI DarkBounds(SKBitmap bitmap)
+    {
+        int left = bitmap.Width, top = bitmap.Height, right = 0, bottom = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+        for (var x = 0; x < bitmap.Width; x++)
+        {
+            var pixel = bitmap.GetPixel(x, y);
+            if (pixel.Alpha < 128 || pixel.Red >= 128)
+                continue;
+
+            left = Math.Min(left, x);
+            top = Math.Min(top, y);
+            right = Math.Max(right, x + 1);
+            bottom = Math.Max(bottom, y + 1);
+        }
+
+        return new SKRectI(left, top, right, bottom);
     }
 
     private static IQrCodeGenerator GeneratorFor(string producer) => producer switch

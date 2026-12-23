@@ -1,0 +1,656 @@
+{
+  "enrolments": [
+    {
+      "secret": "12345678901234567890",
+      "manualSetupKey": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "setupUri": "otpauth://totp/JaneDoe?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "755224"
+        },
+        {
+          "timeStep": 1,
+          "code": "287082"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "081804"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "050471"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "005924"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "689385"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "279037"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "353130"
+        }
+      ]
+    },
+    {
+      "secret": "8E7BCB87-AD10-4251-A5B0-3B74A2C73162",
+      "manualSetupKey": "HBCTOQSDII4DOLKBIQYTALJUGI2TCLKBGVBDALJTII3TIQJSIM3TGMJWGI",
+      "setupUri": "otpauth://totp/JaneDoe?secret=HBCTOQSDII4DOLKBIQYTALJUGI2TCLKBGVBDALJTII3TIQJSIM3TGMJWGI&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "043466"
+        },
+        {
+          "timeStep": 1,
+          "code": "374587"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "912238"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "275227"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "749873"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "356782"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "968981"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "456682"
+        }
+      ]
+    },
+    {
+      "secret": "secret",
+      "manualSetupKey": "ONSWG4TFOQ",
+      "setupUri": "otpauth://totp/JaneDoe?secret=ONSWG4TFOQ&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "814628"
+        },
+        {
+          "timeStep": 1,
+          "code": "533881"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "527910"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "001123"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "442583"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "497029"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "974517"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "470234"
+        }
+      ]
+    },
+    {
+      "secret": "x",
+      "manualSetupKey": "PA",
+      "setupUri": "otpauth://totp/JaneDoe?secret=PA&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "390705"
+        },
+        {
+          "timeStep": 1,
+          "code": "268082"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "520372"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "363092"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "597413"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "945558"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "720221"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "780018"
+        }
+      ]
+    },
+    {
+      "secret": "pass word with spaces",
+      "manualSetupKey": "OBQXG4ZAO5XXEZBAO5UXI2BAONYGCY3FOM",
+      "setupUri": "otpauth://totp/JaneDoe?secret=OBQXG4ZAO5XXEZBAO5UXI2BAONYGCY3FOM&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "872578"
+        },
+        {
+          "timeStep": 1,
+          "code": "804643"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "081487"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "290409"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "625044"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "440482"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "669824"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "022760"
+        }
+      ]
+    },
+    {
+      "secret": "lower-Case_123",
+      "manualSetupKey": "NRXXOZLSFVBWC43FL4YTEMY",
+      "setupUri": "otpauth://totp/JaneDoe?secret=NRXXOZLSFVBWC43FL4YTEMY&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "138534"
+        },
+        {
+          "timeStep": 1,
+          "code": "001056"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "580256"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "144857"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "029965"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "501379"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "604215"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "304056"
+        }
+      ]
+    },
+    {
+      "secret": "Café-sécret",
+      "manualSetupKey": "INQWNQ5JFVZ4HKLDOJSXI",
+      "setupUri": "otpauth://totp/JaneDoe?secret=INQWNQ5JFVZ4HKLDOJSXI&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "878083"
+        },
+        {
+          "timeStep": 1,
+          "code": "470568"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "141702"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "163936"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "169194"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "478778"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "676554"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "941667"
+        }
+      ]
+    },
+    {
+      "secret": "日本語の鍵",
+      "manualSetupKey": "42L2LZU4VTUKVHXDQGXOTDNV",
+      "setupUri": "otpauth://totp/JaneDoe?secret=42L2LZU4VTUKVHXDQGXOTDNV&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "594786"
+        },
+        {
+          "timeStep": 1,
+          "code": "912061"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "354027"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "136961"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "214876"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "298572"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "350589"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "203008"
+        }
+      ]
+    },
+    {
+      "secret": "\uD83D\uDE00 emoji",
+      "manualSetupKey": "6CPZRABAMVWW62TJ",
+      "setupUri": "otpauth://totp/JaneDoe?secret=6CPZRABAMVWW62TJ&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "807626"
+        },
+        {
+          "timeStep": 1,
+          "code": "197535"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "051693"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "409065"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "552322"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "208038"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "869040"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "149136"
+        }
+      ]
+    },
+    {
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "manualSetupKey": "I5CVURCHJZBFMR2ZGNKFCT2KKFDUKWSEI5HEEVSHLEZVIUKPJJIQ",
+      "setupUri": "otpauth://totp/JaneDoe?secret=I5CVURCHJZBFMR2ZGNKFCT2KKFDUKWSEI5HEEVSHLEZVIUKPJJIQ&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "312805"
+        },
+        {
+          "timeStep": 1,
+          "code": "372946"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "177030"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "661811"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "638186"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "321187"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "672646"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "986161"
+        }
+      ]
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "manualSetupKey": "JJBFGV2ZGNCFARKIKBFTGUCYKA",
+      "setupUri": "otpauth://totp/JaneDoe?secret=JJBFGV2ZGNCFARKIKBFTGUCYKA&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "007510"
+        },
+        {
+          "timeStep": 1,
+          "code": "081891"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "485819"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "968768"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "390074"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "882020"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "520874"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "394226"
+        }
+      ]
+    },
+    {
+      "secret": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+      "manualSetupKey": "NNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW2Y",
+      "setupUri": "otpauth://totp/JaneDoe?secret=NNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW23LNNVWW2Y&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "486537"
+        },
+        {
+          "timeStep": 1,
+          "code": "198167"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "251886"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "567422"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "361912"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "885580"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "321352"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "849724"
+        }
+      ]
+    },
+    {
+      "secret": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL-longer-than-one-hmac-block",
+      "manualSetupKey": "JRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMFVWG63THMVZC25DIMFXC233OMUWWQ3LBMMWWE3DPMNVQ",
+      "setupUri": "otpauth://totp/JaneDoe?secret=JRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMJRGEYTCMFVWG63THMVZC25DIMFXC233OMUWWQ3LBMMWWE3DPMNVQ&issuer=TACS%20UAT",
+      "codes": [
+        {
+          "timeStep": 0,
+          "code": "176522"
+        },
+        {
+          "timeStep": 1,
+          "code": "652566"
+        },
+        {
+          "timeStep": 37037036,
+          "code": "096789"
+        },
+        {
+          "timeStep": 37037037,
+          "code": "898415"
+        },
+        {
+          "timeStep": 41152263,
+          "code": "927145"
+        },
+        {
+          "timeStep": 58000000,
+          "code": "482091"
+        },
+        {
+          "timeStep": 66666666,
+          "code": "673694"
+        },
+        {
+          "timeStep": 666666666,
+          "code": "455538"
+        }
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "issuer": "My App",
+      "account": "jane@example.com",
+      "setupUri": "otpauth://totp/jane%40example.com?secret=ONSWG4TFOQ&issuer=My%20App"
+    },
+    {
+      "issuer": "Café Société",
+      "account": "Zoë Müller",
+      "setupUri": "otpauth://totp/Zo%C3%ABM%C3%BCller?secret=ONSWG4TFOQ&issuer=Caf%C3%A9%20Soci%C3%A9t%C3%A9"
+    },
+    {
+      "issuer": "日本 UAT",
+      "account": "田中",
+      "setupUri": "otpauth://totp/%E7%94%B0%E4%B8%AD?secret=ONSWG4TFOQ&issuer=%E6%97%A5%E6%9C%AC%20UAT"
+    },
+    {
+      "issuer": "TACS: UAT & Test",
+      "account": "jane:doe?x=1#frag/path",
+      "setupUri": "otpauth://totp/jane%3Adoe%3Fx%3D1%23frag%2Fpath?secret=ONSWG4TFOQ&issuer=TACS%3A%20UAT%20%26%20Test"
+    },
+    {
+      "issuer": "100% (it's) *ok*!",
+      "account": "a+b=c&d",
+      "setupUri": "otpauth://totp/a%2Bb%3Dc%26d?secret=ONSWG4TFOQ&issuer=100%25%20%28it%27s%29%20%2Aok%2A%21"
+    }
+  ],
+  "tolerances": [
+    {
+      "seconds": -30,
+      "acceptedOffsets": [
+        0
+      ]
+    },
+    {
+      "seconds": 0,
+      "acceptedOffsets": [
+        0
+      ]
+    },
+    {
+      "seconds": 1,
+      "acceptedOffsets": [
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "seconds": 29,
+      "acceptedOffsets": [
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "seconds": 30,
+      "acceptedOffsets": [
+        -1,
+        0,
+        1
+      ]
+    },
+    {
+      "seconds": 31,
+      "acceptedOffsets": [
+        -2,
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "seconds": 45,
+      "acceptedOffsets": [
+        -2,
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "seconds": 60,
+      "acceptedOffsets": [
+        -2,
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "seconds": 61,
+      "acceptedOffsets": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "seconds": 75,
+      "acceptedOffsets": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "seconds": 90,
+      "acceptedOffsets": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "seconds": 120,
+      "acceptedOffsets": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ]
+}
