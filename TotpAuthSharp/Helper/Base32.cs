@@ -29,6 +29,41 @@ internal static class Base32
         return output.ToString();
     }
 
+    /// <summary>
+    ///     Decodes Base32 text to bytes. Case, spaces, hyphens and trailing padding are ignored.
+    /// </summary>
+    /// <returns>The bytes, or null if the text is empty or not valid Base32.</returns>
+    internal static byte[]? DecodeBytes(string? base32)
+    {
+        if (base32 is null)
+            return null;
+
+        var output = new List<byte>(base32.Length * 5 / 8);
+        int buffer = 0, bits = 0, characters = 0;
+        foreach (var c in base32.AsSpan().TrimEnd().TrimEnd('='))
+        {
+            if (char.IsWhiteSpace(c) || c == '-')
+                continue;
+
+            // Only ASCII letters are upper-cased, so look-alike characters from other alphabets are rejected.
+            var value = _allowedCharacters.IndexOf(c is >= 'a' and <= 'z' ? (char)(c - 32) : c);
+            if (value < 0)
+                return null;
+
+            characters++;
+            buffer = ((buffer << 5) | value) & 0xfff;
+            bits += 5;
+            if (bits < 8)
+                continue;
+
+            bits -= 8;
+            output.Add((byte)(buffer >> bits));
+        }
+
+        // Whole bytes never leave 1, 3 or 6 characters over, so a key with that length has been cut short.
+        return characters == 0 || characters % 8 is 1 or 3 or 6 ? null : output.ToArray();
+    }
+
     internal static string Decode(string base32)
     {
         var output = new List<byte>();

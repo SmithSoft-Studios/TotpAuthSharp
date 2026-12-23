@@ -62,4 +62,40 @@ public class TotpValidator : ITotpValidator
 
         return matchedTimeStep != -1;
     }
+
+    /// <inheritdoc />
+    public bool TryValidate(string accountSecretKey, string? clientTotp, out long matchedTimeStep, int timeToleranceInSeconds = 60)
+    {
+        Guard.NotNull(accountSecretKey);
+        matchedTimeStep = -1;
+        return TotpCodeFormat.TryParse(clientTotp, out var code)
+               && TryValidate(accountSecretKey, code, out matchedTimeStep, timeToleranceInSeconds);
+    }
+
+    /// <inheritdoc />
+    public bool Validate(TotpKey key, string? clientTotp, int timeToleranceInSeconds = 60)
+    {
+        return TryValidate(key, clientTotp, out _, timeToleranceInSeconds);
+    }
+
+    /// <inheritdoc />
+    public bool TryValidate(TotpKey key, string? clientTotp, out long matchedTimeStep, int timeToleranceInSeconds = 60)
+    {
+        _ = key.Bytes; // an empty key is a mistake in the calling code, whatever the user typed
+        matchedTimeStep = -1;
+        if (!TotpCodeFormat.TryParse(clientTotp, out var code))
+            return false;
+
+        var windows = TotpGenerator.GetWindowCount(TimeSpan.FromSeconds(timeToleranceInSeconds));
+        var currentStep = _totpGenerator.GetCurrentTimeStep();
+
+        // Every window is checked, so the time taken does not reveal which window matched.
+        for (var step = currentStep - windows; step <= currentStep + windows; step++)
+        {
+            if (_totpGenerator.Generate(key, step) == code)
+                matchedTimeStep = step;
+        }
+
+        return matchedTimeStep != -1;
+    }
 }

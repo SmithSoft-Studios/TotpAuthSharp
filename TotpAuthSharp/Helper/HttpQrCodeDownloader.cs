@@ -12,7 +12,7 @@ namespace TotpAuthSharp.Helper;
 /// <summary>
 ///     <see cref="IQrCodeDownloader" /> backed by <see cref="HttpClient" />.
 /// </summary>
-[Obsolete("No longer used by TotpAuthSharp: GenerateFromWeb was removed in 3.0. This type will be removed in 4.0.")]
+[Obsolete("No longer used by TotpAuthSharp: GenerateFromWeb was removed in 3.0. It is kept so existing code still compiles.")]
 public class HttpQrCodeDownloader : IQrCodeDownloader
 {
     private readonly HttpClient _httpClient;

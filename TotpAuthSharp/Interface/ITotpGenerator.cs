@@ -14,7 +14,7 @@ public interface ITotpGenerator
     /// </summary>
     /// <param name="accountSecretKey">User's secret key. Same as used to create the setup.</param>
     /// <returns>The 6 digit one time password as a number. Leading zeros are dropped, so 012345 is returned as 12345;
-    /// use <see cref="GenerateCode" /> to get the code as the user sees it.</returns>
+    /// use <see cref="GenerateCode(string)" /> to get the code as the user sees it.</returns>
     int Generate(string accountSecretKey);
 
     /// <summary>
@@ -49,4 +49,21 @@ public interface ITotpGenerator
     /// <exception cref="NotSupportedException">The implementation does not support time steps.</exception>
     long GetCurrentTimeStep() =>
         throw new NotSupportedException($"{GetType().Name} does not implement {nameof(GetCurrentTimeStep)}.");
+
+    /// <summary>
+    /// Generates the TOTP for the current time as the six-digit string an authenticator app shows, including any
+    /// leading zeros (for example "012345").
+    /// </summary>
+    /// <param name="key">User's key. Same as used to create the setup.</param>
+    /// <exception cref="NotSupportedException">The implementation does not support <see cref="TotpKey" />.</exception>
+    string GenerateCode(TotpKey key) => Generate(key, GetCurrentTimeStep()).ToString("D6", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Generates the TOTP for a specific time step (Unix time divided by 30 seconds).
+    /// </summary>
+    /// <param name="key">User's key. Same as used to create the setup.</param>
+    /// <param name="timeStep">The time step to generate the code for.</param>
+    /// <exception cref="NotSupportedException">The implementation does not support <see cref="TotpKey" />.</exception>
+    int Generate(TotpKey key, long timeStep) =>
+        throw new NotSupportedException($"{GetType().Name} does not implement {nameof(Generate)}({nameof(TotpKey)}, long).");
 }

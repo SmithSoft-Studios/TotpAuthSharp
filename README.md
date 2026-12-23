@@ -5,7 +5,7 @@
 [![CI](https://github.com/SmithSoft-Studios/TotpAuthSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/SmithSoft-Studios/TotpAuthSharp/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/SmithSoft-Studios/TotpAuthSharp/blob/main/LICENSE)
 
-.NET 10 library for generating and validating time-based one-time password (TOTP) authentication, compatible with Google Authenticator, Microsoft Authenticator and other RFC 6238 apps.
+A library for generating and validating time-based one-time password (TOTP) authentication on .NET 10 and .NET 11, compatible with Google Authenticator, Microsoft Authenticator and other RFC 6238 apps.
 
 **Website:** [totpauthsharp.smithsoft.co.za](https://totpauthsharp.smithsoft.co.za/)
 
@@ -20,23 +20,58 @@ using TotpAuthSharp;
 using TotpAuthSharp.Helper;
 
 // Enrol: make a secret, keep it with the user, and show them the QR code to scan.
-string secret = TotpSecret.Generate();
-var setup = new TotpSetupGenerator(new ZXingQrCodeGenerator()).Generate("My App", "jane@example.com", secret);
+TotpKey key = TotpKey.Generate();
+string stored = key.ToBase32();                              // save this, encrypted
+var setup = new TotpSetupGenerator(new ZXingQrCodeGenerator()).Generate("My App", "jane@example.com", key);
 File.WriteAllBytes("totp-qr.png", setup.QrCodeImageBytes);   // or type in setup.ManualSetupKey
 
 // Sign in: check the six digits the user typed.
 var generator = new TotpGenerator();
 var validator = new TotpValidator(generator);
-bool ok = validator.Validate(secret, "012 345");             // spaces are ignored
+bool ok = validator.Validate(TotpKey.FromBase32(stored), "012 345");   // spaces are ignored
 ```
 
 QR codes are drawn on your own machine: the secret is never sent anywhere. For ASP.NET Core dependency injection,
-replay protection and unit testing, see the [usage samples](#usage-samples).
+replay protection, React and Angular front ends and unit testing, see the [usage samples](#usage-samples). Already using
+an earlier version? Your code keeps working; see [Moving to TotpKey](#moving-to-totpkey).
 
 # Based On Library
 https://github.com/damirkusar/AspNetCore.Totp AspNetCore.Totp
 
 # What's New
+
+## 3.1.0
+
+Everything here is an addition. Code written for 3.0 behaves the same, and enrolled users are unaffected.
+
+- **`TotpKey`: standard Base32 keys.** The recommended way to create, store and use a secret. What you store is the same text other TOTP libraries use. See [Moving to TotpKey](#moving-to-totpkey).
+- **Setup link for web front ends.** `TotpSetup.SetupUri` and `TotpKey.ToSetupUri` give the `otpauth://` link, so a React, Angular or mobile app can draw its own QR code. See [sample 8](#8-react-angular-and-other-web-front-ends).
+- **`TryValidate` accepts the code as text**, so replay protection no longer needs the code parsed first.
+- **Issuer in the account label.** Setups made from a `TotpKey` show as "My App:jane@example.com", the form authenticator apps recommend, and keep spaces in the account name. Setups made from a string secret are unchanged.
+- **Tested on .NET 11.** The package is still built for .NET 10, and .NET 11 apps can use it as it is.
+- **The obsolete downloader types stay.** They were due to be removed in 4.0; they are now kept so existing code still compiles.
+
+### Moving to TotpKey
+
+The methods that take an `accountSecretKey` string use the characters of that string as the key. `TotpSecret.Generate()` returns text that looks like Base32 but is not decoded, so another TOTP library given the same stored text produces different codes. Authenticator apps are not affected. Those methods keep working and are not deprecated.
+
+`TotpKey` uses standard Base32 instead. To move, convert each stored secret once. **Users do not need to enrol again**, because the codes stay the same:
+
+```C#
+string converted = TotpKey.FromAccountSecretKey(oldStoredSecret).ToBase32();   // save this instead
+TotpKey key = TotpKey.FromBase32(converted);                                   // use this from now on
+```
+
+**Record which kind each user has**, for example with a new column. The old and new text can look alike, and reading one as the other gives wrong codes. New users can start on `TotpKey` while existing ones are still being converted.
+
+| Before | With `TotpKey` |
+|---|---|
+| `TotpSecret.Generate()` | `TotpKey.Generate()`, and store `key.ToBase32()` |
+| `generator.GenerateCode(secret)` | `generator.GenerateCode(key)` |
+| `validator.Validate(secret, "012345")` | `validator.Validate(key, "012345")` |
+| `setupGenerator.Generate(issuer, account, secret, 400, 400)` | `setupGenerator.Generate(issuer, account, key, new TotpSetupOptions { QrCodeWidth = 400, QrCodeHeight = 400 })` |
+
+If you have your own `ITotpGenerator`, `ITotpValidator` or `ITotpSetupGenerator`, it still compiles. Calling it with a `TotpKey` throws `NotSupportedException` until you add those members.
 
 ## 3.0.0
 
@@ -62,7 +97,7 @@ Code written for 2.1.0 keeps compiling and behaving the same, with these excepti
 | `GenerateFromWeb` is removed. | Call `Generate` instead. It takes the same arguments apart from `useHttps`. |
 | `timeToleranceInSeconds` now accepts every 30-second window it reaches. 2.x ignored tolerances of 30 or less and rounded larger ones to the nearest window, so some values now accept one more window either side: for example 30 (2.x: none, now one), 40 (one, now two) and 75 (two, now three). | Nothing, unless you relied on the old rounding. The default of 60, and 0, 90, 120 and other multiples of 30 from 60 upward, behave exactly as before. A negative tolerance is still treated as zero. |
 | Null arguments throw `ArgumentNullException` (with the parameter name) instead of `NullReferenceException`. | Only affects code that catches `NullReferenceException`. |
-| `TotpSetupGenerator(IQrCodeGenerator, IQrCodeDownloader)`, `IQrCodeDownloader` and `HttpQrCodeDownloader` are obsolete (CS0618) and will be removed in 4.0. The downloader is ignored. | Use `new TotpSetupGenerator(qrCodeGenerator)`. Projects that treat warnings as errors must make this change. |
+| `TotpSetupGenerator(IQrCodeGenerator, IQrCodeDownloader)`, `IQrCodeDownloader` and `HttpQrCodeDownloader` are obsolete (CS0618). The downloader is ignored. | Use `new TotpSetupGenerator(qrCodeGenerator)`. Projects that treat warnings as errors must make this change. |
 
 The codes, manual setup keys and QR code contents are identical to 2.1.0, so users who have already enrolled are unaffected. This was checked by running the same program against 2.1.0 and 3.0 and comparing 443 observations.
 
@@ -108,7 +143,7 @@ Manual entry (.csproj)
 
 ## Platform support
 
-The package targets .NET 10 and runs on Windows, macOS and Linux. Linux support includes Alpine (musl) and Debian/Ubuntu (glibc) on x64 and ARM64.
+The package targets .NET 10, works in .NET 10 and .NET 11 apps, and runs on Windows, macOS and Linux. Linux support includes Alpine (musl) and Debian/Ubuntu (glibc) on x64 and ARM64.
 
 No extra NuGet packages or system libraries are needed. The Linux native library is included and does not require `libfontconfig`. Version 3.0.0 was tested on the `mcr.microsoft.com/dotnet/aspnet:10.0-alpine`, `sdk:10.0-alpine` and `sdk:10.0` images.
 
@@ -119,6 +154,7 @@ TotpAuthSharp
 - `CLASS` TotpValidator
 - `CLASS` TotpSetupGenerator
 - `CLASS` TotpSecret
+- `STRUCT` TotpKey
 
 TotpAuthSharp.Helper
 - `CLASS` SkiaQrCodeGenerator (implements `IQrCodeGenerator`)
@@ -127,6 +163,7 @@ TotpAuthSharp.Helper
 
 TotpAuthSharp.Models
 - `CLASS` TotpSetup
+- `CLASS` TotpSetupOptions
 - `CLASS` QrCodeImage
 
 TotpAuthSharp.Interface
@@ -140,9 +177,22 @@ TotpAuthSharp.Interface
 
 ## Using the package
 
+__TotpKey__
+
+Description: A user's key in standard Base32 form. Recommended for new code. Store `ToBase32()` securely against the user.
+
+```C#
+var key = TotpKey.Generate();                          // 20 random bytes (160 bits)
+string stored = key.ToBase32();                        // save this, encrypted
+var loaded = TotpKey.FromBase32(stored);               // throws FormatException if it is not Base32
+bool valid = TotpKey.TryFromBase32(stored, out var k); // the same without throwing
+var old = TotpKey.FromAccountSecretKey("a secret stored for the string methods");
+string link = key.ToSetupUri("My App", "jane@example.com");   // otpauth:// link, no image drawn
+```
+
 __TotpSecret__
 
-Description: Creates a cryptographically random secret for a new user, as a Base32 string. Store it securely against the user and pass it as `accountSecretKey` everywhere else.
+Description: For the methods that take an `accountSecretKey` string. Creates a cryptographically random secret for a new user, as a Base32 string. Store it securely against the user and pass it as `accountSecretKey` everywhere else.
 
 ```C#
 var accountSecretKey = TotpSecret.Generate();      // 20 random bytes (160 bits)
@@ -157,6 +207,7 @@ Description: Generates the TOTP code for a user's secret (RFC 6238: HMAC-SHA1, 3
 
 ```C#
 var generator = new TotpGenerator();
+string code6 = generator.GenerateCode(key);                  // from a TotpKey
 int code = generator.Generate(accountSecretKey);             // 12345 for "012345"
 string display = generator.GenerateCode(accountSecretKey);   // "012345", as the app shows it
 ```
@@ -169,6 +220,8 @@ Description: Checks a code entered by the user against the codes valid now.
 
 ```C#
 var validator = new TotpValidator(new TotpGenerator());
+bool ok = validator.Validate(key, "012 345");                                   // from a TotpKey
+bool okOnce = validator.TryValidate(key, "012 345", out long usedTimeStep);     // for replay protection
 bool valid = validator.Validate(accountSecretKey, 12345);
 bool validText = validator.Validate(accountSecretKey, "012 345");   // text: spaces ignored, six digits required
 bool fresh = validator.TryValidate(accountSecretKey, 12345, out long timeStep); // for replay protection
@@ -207,6 +260,15 @@ __Choosing a QR generator__
 Both use error correction level M, render the QR code locally so the shared secret never leaves your server, produce a PNG of the requested size, and work on every supported platform. The test suite checks each one against the other library's decoder.
 
 __Generate__
+
+With a `TotpKey`. `issuer` cannot contain a colon unless `IncludeIssuerInLabel` is false:
+
+```C#
+var setup = setupGenerator.Generate("TestCo", "jane.doe@example.co.za", key,
+	new TotpSetupOptions { QrCodeWidth = 400, QrCodeHeight = 400 });   // options can be left out
+```
+
+With an `accountSecretKey` string:
 
 ```C#
 var setup = setupGenerator.Generate(
@@ -247,13 +309,10 @@ Create a random secret per user and store it with the user record. Treat it like
 ```C#
 app.MapPost("/2fa/setup", (ITotpSetupGenerator setupGenerator) =>
 {
-    var accountSecretKey = TotpSecret.Generate();
-    // Save accountSecretKey against the user here (encrypted), marked as "not yet confirmed".
+    var key = TotpKey.Generate();
+    // Save key.ToBase32() against the user here (encrypted), marked as "not yet confirmed".
 
-    var setup = setupGenerator.Generate(
-        issuer: "TACS UAT",
-        accountIdentity: "jane.doe@example.co.za",
-        accountSecretKey: accountSecretKey);
+    var setup = setupGenerator.Generate("TACS UAT", "jane.doe@example.co.za", key);
 
     return Results.Ok(new
     {
@@ -270,9 +329,9 @@ Only switch two-factor authentication on once the user proves their app works. T
 ```C#
 app.MapPost("/2fa/confirm", (ITotpValidator validator, CodeRequest request) =>
 {
-    var accountSecretKey = "..."; // load the unconfirmed secret for the current user
+    var key = TotpKey.FromBase32("..."); // load the unconfirmed key for the current user
 
-    if (!validator.Validate(accountSecretKey, request.Code))
+    if (!validator.Validate(key, request.Code))
         return Results.BadRequest("That code did not match. Check your device clock and try again.");
 
     // Mark two-factor authentication as enabled for the user here.
@@ -296,7 +355,8 @@ Or as a PNG from an endpoint:
 ```C#
 app.MapGet("/2fa/qr.png", (ITotpSetupGenerator setupGenerator) =>
 {
-    var setup = setupGenerator.Generate("TACS UAT", "jane.doe@example.co.za", "the user's stored secret");
+    var key = TotpKey.FromBase32("..."); // load the unconfirmed key for the current user
+    var setup = setupGenerator.Generate("TACS UAT", "jane.doe@example.co.za", key);
     return Results.File(setup.QrCodeImageBytes, "image/png");
 });
 ```
@@ -308,11 +368,10 @@ A code stays valid for its whole time window, so someone who sees it could reuse
 ```C#
 app.MapPost("/2fa/verify", (ITotpValidator validator, CodeRequest request) =>
 {
-    var accountSecretKey = "...";   // load the confirmed secret for the current user
-    long lastUsedTimeStep = -1;     // load the user's last used time step (-1 if none)
+    var key = TotpKey.FromBase32("...");   // load the confirmed key for the current user
+    long lastUsedTimeStep = -1;            // load the user's last used time step (-1 if none)
 
-    if (!int.TryParse(request.Code.Replace(" ", ""), out var code)
-        || !validator.TryValidate(accountSecretKey, code, out var timeStep)
+    if (!validator.TryValidate(key, request.Code, out var timeStep)
         || timeStep <= lastUsedTimeStep)
         return Results.Unauthorized();
 
@@ -326,9 +385,11 @@ app.MapPost("/2fa/verify", (ITotpValidator validator, CodeRequest request) =>
 ```C#
 using TotpAuthSharp;
 using TotpAuthSharp.Helper;
+using TotpAuthSharp.Models;
 
 var setupGenerator = new TotpSetupGenerator(new ZXingQrCodeGenerator());
-var setup = setupGenerator.Generate("TACS UAT", "Jane Doe", TotpSecret.Generate(), qrCodeWidth: 400, qrCodeHeight: 400);
+var setup = setupGenerator.Generate("TACS UAT", "Jane Doe", TotpKey.Generate(),
+    new TotpSetupOptions { QrCodeWidth = 400, QrCodeHeight = 400 });
 
 File.WriteAllBytes("totp-qr.png", setup.QrCodeImageBytes);
 Console.WriteLine($"Manual setup key: {setup.ManualSetupKey}");
@@ -350,6 +411,121 @@ var setupGenerator = new TotpSetupGenerator(qrCodeGenerator.Object);
 var clock = new FakeTimeProvider(DateTimeOffset.FromUnixTimeSeconds(1234567890));
 var generator = new TotpGenerator(clock);   // generator.GenerateCode("12345678901234567890") == "005924"
 ```
+
+### 8. React, Angular and other web front ends
+
+Keep TotpAuthSharp on the server and call it from the browser. **Codes must be checked on the server:** a check that runs in the browser can be skipped, and would expose the secret.
+
+Add an endpoint that returns the setup link. The link contains the secret, so require sign-in and HTTPS, and do not cache or log it. Use the `/2fa/confirm` endpoint from sample 3 for the first code.
+
+```C#
+app.MapPost("/2fa/setup-link", (HttpContext http) =>
+{
+    var key = TotpKey.Generate();
+    // Save key.ToBase32() against the signed-in user here (encrypted), marked as "not yet confirmed".
+
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.Ok(new
+    {
+        setupUri = key.ToSetupUri("My App", "jane.doe@example.co.za"),
+        manualSetupKey = key.ToBase32()
+    });
+}).RequireAuthorization();
+```
+
+React, drawing the QR code with [`qrcode.react`](https://www.npmjs.com/package/qrcode.react):
+
+```tsx
+import { useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+
+type Setup = { setupUri: string; manualSetupKey: string };
+
+export function TwoFactorSetup() {
+  const [setup, setSetup] = useState<Setup | null>(null);
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function start() {
+    const response = await fetch("/2fa/setup-link", { method: "POST" });
+    if (response.ok) setSetup(await response.json());
+    else setMessage("Could not start the setup. Please try again.");
+  }
+
+  async function confirm() {
+    const response = await fetch("/2fa/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }), // send text, so leading zeros are kept
+    });
+    setMessage(response.ok ? "Two-factor sign-in is on." : "That code did not match.");
+  }
+
+  if (!setup) return <><button onClick={start}>Set up two-factor sign-in</button><p>{message}</p></>;
+
+  return (
+    <>
+      <QRCodeSVG value={setup.setupUri} size={240} marginSize={4} />
+      <p>Can't scan it? Enter this key: <code>{setup.manualSetupKey}</code></p>
+      <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" />
+      <button onClick={confirm}>Confirm</button>
+      <p>{message}</p>
+    </>
+  );
+}
+```
+
+Angular, drawing the QR code with [`qrcode`](https://www.npmjs.com/package/qrcode) (`provideHttpClient()` must be registered):
+
+```ts
+import { HttpClient } from "@angular/common/http";
+import { Component, inject, signal } from "@angular/core";
+import { firstValueFrom } from "rxjs";
+import { toDataURL } from "qrcode";
+
+@Component({
+  selector: "app-two-factor-setup",
+  template: `
+    @if (qrCode()) {
+      <img [src]="qrCode()" alt="Scan this QR code with your authenticator app" />
+      <p>Can't scan it? Enter this key: <code>{{ manualSetupKey() }}</code></p>
+      <input #code inputmode="numeric" autocomplete="one-time-code" />
+      <button (click)="confirm(code.value)">Confirm</button>
+    } @else {
+      <button (click)="start()">Set up two-factor sign-in</button>
+    }
+    <p>{{ message() }}</p>
+  `,
+})
+export class TwoFactorSetupComponent {
+  private readonly http = inject(HttpClient);
+  readonly qrCode = signal("");
+  readonly manualSetupKey = signal("");
+  readonly message = signal("");
+
+  async start() {
+    try {
+      const setup = await firstValueFrom(
+        this.http.post<{ setupUri: string; manualSetupKey: string }>("/2fa/setup-link", {}));
+      this.manualSetupKey.set(setup.manualSetupKey);
+      this.qrCode.set(await toDataURL(setup.setupUri, { width: 240 }));
+    } catch {
+      this.message.set("Could not start the setup. Please try again.");
+    }
+  }
+
+  async confirm(code: string) {
+    try {
+      await firstValueFrom(this.http.post("/2fa/confirm", { code })); // send text, so leading zeros are kept
+      this.message.set("Two-factor sign-in is on.");
+    } catch {
+      this.message.set("That code did not match.");
+    }
+  }
+}
+```
+
+If your API uses cookies for sign-in, protect these POST endpoints against cross-site request forgery as you would any other. If you would rather not draw the QR code in the browser, return `setup.QrCodeImage` as in sample 2 and use it as the `src` of an `<img>`.
 
 ### Example Implementation
 

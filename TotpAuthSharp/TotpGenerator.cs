@@ -51,6 +51,18 @@ public class TotpGenerator : ITotpGenerator
     }
 
     /// <inheritdoc />
+    public string GenerateCode(TotpKey key)
+    {
+        return Generate(key, GetCurrentTimeStep()).ToString("D6", CultureInfo.InvariantCulture);
+    }
+
+    /// <inheritdoc />
+    public int Generate(TotpKey key, long timeStep)
+    {
+        return TotpHasher.Hash(key.Bytes, timeStep);
+    }
+
+    /// <inheritdoc />
     public long GetCurrentTimeStep()
     {
         return _timeProvider.GetUtcNow().ToUnixTimeSeconds() / TimeStepSeconds;

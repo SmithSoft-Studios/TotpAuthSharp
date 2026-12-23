@@ -35,7 +35,7 @@ public class TotpSetupGenerator : ITotpSetupGenerator
     ///     Kept so code written for 2.x still compiles. The downloader is ignored: it was only used by
     ///     GenerateFromWeb, which was removed in 3.0.
     /// </summary>
-    [Obsolete("The downloader is no longer used because GenerateFromWeb was removed in 3.0. Use TotpSetupGenerator(IQrCodeGenerator). This constructor will be removed in 4.0.")]
+    [Obsolete("The downloader is no longer used because GenerateFromWeb was removed in 3.0. Use TotpSetupGenerator(IQrCodeGenerator). It is kept so existing code still compiles.")]
     public TotpSetupGenerator(IQrCodeGenerator qrCodeGenerator, IQrCodeDownloader? qrCodeDownloader)
         : this(qrCodeGenerator)
     {
@@ -60,7 +60,17 @@ public class TotpSetupGenerator : ITotpSetupGenerator
         var encodedSecretKey = Base32.Encode(accountSecretKey);
         var provisionUrl = $"otpauth://totp/{UrlEncoder.Encode(accountIdentity)}?secret={encodedSecretKey}&issuer={UrlEncoder.Encode(issuer)}";
 
-        return new TotpSetup(encodedSecretKey, _getQrImage(provisionUrl, qrCodeWidth, qrCodeHeight));
+        return new TotpSetup(encodedSecretKey, _getQrImage(provisionUrl, qrCodeWidth, qrCodeHeight), provisionUrl);
+    }
+
+    /// <inheritdoc />
+    public ITotpSetup Generate(string issuer, string accountIdentity, TotpKey key, TotpSetupOptions? options = null)
+    {
+        options ??= new TotpSetupOptions();
+        var setupUri = key.ToSetupUri(issuer, accountIdentity, options.IncludeIssuerInLabel);
+        var image = _qrCodeGenerator.Generate(setupUri, options.QrCodeWidth, options.QrCodeHeight);
+
+        return new TotpSetup(key.ToBase32(), image, setupUri);
     }
 
     private byte[] _getQrImage(string provisionUrl, int qrCodeWidth, int qrCodeHeight)

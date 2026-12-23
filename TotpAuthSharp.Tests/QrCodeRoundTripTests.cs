@@ -214,7 +214,7 @@ public class QrCodeRoundTripTests
         _ => throw new ArgumentOutOfRangeException(nameof(producer), producer, null)
     };
 
-    private static string DecodeWithZXing(byte[] png)
+    internal static string DecodeWithZXing(byte[] png)
     {
         using var bitmap = SKBitmap.Decode(png);
         Assert.NotNull(bitmap);
