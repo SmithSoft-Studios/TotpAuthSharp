@@ -106,6 +106,8 @@ public class TotpValidatorReplayAndFormatTests
     [Fact]
     public void Validate_WithNullSecret_ThrowsArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => _validator.Validate(null, 123456));
+        Assert.Throws<ArgumentNullException>("accountSecretKey", () => _validator.Validate(null, 123456));
+        Assert.Throws<ArgumentNullException>("accountSecretKey", () => _validator.Validate(null, "not a code"));
+        Assert.Throws<ArgumentNullException>("accountSecretKey", () => _validator.TryValidate(null, 123456, out _));
     }
 }

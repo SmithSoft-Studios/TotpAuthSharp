@@ -99,4 +99,10 @@ public class TotpGeneratorTests
 
         Assert.Equal("accountSecretKey", exception.ParamName);
     }
+
+    [Fact]
+    public void GetValidTotps_WithNullSecret_ThrowsArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>("accountSecretKey", () => new TotpGenerator().GetValidTotps(null, TimeSpan.Zero));
+    }
 }
