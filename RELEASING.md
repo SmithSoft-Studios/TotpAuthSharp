@@ -4,13 +4,25 @@ Releases are published by the **Release** GitHub Actions workflow (`.github/work
 
 ## One-time setup
 
-Add your nuget.org API key as a repository secret named `NUGET_API_KEY`:
+The workflow signs in to nuget.org with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing). nuget.org checks that the request comes from this repository's release workflow and returns a key that lasts one hour, so there is no stored API key to renew.
 
-```
-gh secret set NUGET_API_KEY --repo SmithSoft-Studios/TotpAuthSharp
-```
+1. On nuget.org, open your username menu > **Trusted Publishing** and add a policy:
 
-The command prompts for the key, so it is never stored in your shell history. The key must belong to the **SmithSoftStudios** package owner and have the "Push new packages and package versions" scope (glob `TotpAuthSharp` or `*`). nuget.org keys expire after at most a year; when the release fails with `403`, regenerate the key at https://www.nuget.org/account/apikeys and run the command again.
+   | Field | Value |
+   |---|---|
+   | Policy owner | `SmithSoftStudios` |
+   | Repository Owner | `SmithSoft-Studios` |
+   | Repository | `TotpAuthSharp` |
+   | Workflow File | `release.yml` |
+   | Environment | leave empty |
+
+   If it asks for scopes, allow new versions of existing packages and limit the policy to `TotpAuthSharp`.
+2. Save the nuget.org username (the profile name, not the email address) of the person who added the policy as a repository variable:
+   ```
+   gh variable set NUGET_USER --repo SmithSoft-Studios/TotpAuthSharp --body <nuget.org username>
+   ```
+
+If "Sign in to nuget.org" fails, check that the policy is active and matches the table, and that `NUGET_USER` is right. Renaming the repository or `release.yml` means updating the policy.
 
 GitHub Packages normally needs no setup: the workflow uses the built-in `GITHUB_TOKEN`. The package there was first pushed by hand, so if the "Push to GitHub Packages" step fails with `403`, open the package on GitHub (organisation > Packages > TotpAuthSharp > Package settings), and under "Manage Actions access" add the TotpAuthSharp repository with the Write role.
 
@@ -27,7 +39,13 @@ GitHub Packages normally needs no setup: the workflow uses the built-in `GITHUB_
    ```
 5. **Watch the run** under the repository's Actions tab, or with `gh run watch`. nuget.org then validates and indexes the package, which usually takes 10 to 15 minutes before it appears at https://www.nuget.org/packages/TotpAuthSharp.
 
-Re-running a failed release is safe: pushes use `--skip-duplicate`, and an existing GitHub release gets its files replaced instead of being duplicated. A version can never be overwritten on nuget.org. To withdraw one, unlist it on nuget.org and release a new version.
+To retry a failed release, re-run it from the Actions tab. A re-run uses the workflow as it was when the tag was pushed, so if the workflow itself has been fixed since, publish the existing tag with the current one instead:
+
+```
+gh workflow run release.yml --repo SmithSoft-Studios/TotpAuthSharp --ref main -f tag=v3.1.0
+```
+
+Retrying is safe: pushes use `--skip-duplicate`, and an existing GitHub release gets its files replaced instead of being duplicated. A version can never be overwritten on nuget.org. To withdraw one, unlist it on nuget.org and release a new version.
 
 ## After a major release
 
@@ -35,7 +53,7 @@ Package validation (`EnablePackageValidation` in the project file) compares the 
 
 ## Publishing by hand
 
-If Actions is unavailable, build on `main` and push the package yourself:
+If Actions is unavailable, build on `main` and push the package yourself, with a short-lived key from https://www.nuget.org/account/apikeys:
 
 ```
 dotnet test -c Release
