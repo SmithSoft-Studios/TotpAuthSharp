@@ -1,0 +1,114 @@
+static class Microsoft.Extensions.DependencyInjection.TotpServiceCollectionExtensions
+    static IServiceCollection AddTotpAuth(IServiceCollection services)
+class TotpAuthSharp.Helper.HttpQrCodeDownloader : IQrCodeDownloader
+    Byte[] Download(String url, Int32 timeoutInSeconds = 30)
+    new(HttpClient httpClient = null)
+class TotpAuthSharp.Helper.SkiaQrCodeGenerator : IQrCodeGenerator
+    Byte[] Generate(String content, Int32 width = 300, Int32 height = 300)
+    new()
+class TotpAuthSharp.Helper.ZXingQrCodeGenerator : IQrCodeGenerator
+    Byte[] Generate(String content, Int32 width = 300, Int32 height = 300)
+    new()
+interface TotpAuthSharp.Interface.IQrCodeDownloader
+    Byte[] Download(String url, Int32 timeoutInSeconds = 30)
+interface TotpAuthSharp.Interface.IQrCodeGenerator
+    Byte[] Generate(String content, Int32 width = 300, Int32 height = 300)
+interface TotpAuthSharp.Interface.IQrCodeImage
+    Byte[] Bytes { get; }
+    String DataUri { get; }
+interface TotpAuthSharp.Interface.ITotpGenerator
+    IEnumerable<Int32> GetValidTotps(String accountSecretKey, TimeSpan timeTolerance)
+    Int32 Generate(String accountSecretKey)
+    Int32 Generate(String accountSecretKey, Int64 timeStep)
+    Int32 Generate(TotpKey key, Int64 timeStep)
+    Int64 GetCurrentTimeStep()
+    String GenerateCode(String accountSecretKey)
+    String GenerateCode(TotpKey key)
+interface TotpAuthSharp.Interface.ITotpSetup
+    Byte[] QrCodeImageBytes { get; }
+    String ManualSetupKey { get; }
+    String QrCodeImage { get; }
+    String SetupUri { get; }
+interface TotpAuthSharp.Interface.ITotpSetupGenerator
+    ITotpSetup Generate(String issuer, String accountIdentity, String accountSecretKey, Int32 qrCodeWidth = 300, Int32 qrCodeHeight = 300)
+    ITotpSetup Generate(String issuer, String accountIdentity, TotpKey key, TotpSetupOptions options = null)
+interface TotpAuthSharp.Interface.ITotpValidator
+    Boolean TryValidate(String accountSecretKey, Int32 clientTotp, out Int64 matchedTimeStep, Int32 timeToleranceInSeconds = 60)
+    Boolean TryValidate(String accountSecretKey, String clientTotp, out Int64 matchedTimeStep, Int32 timeToleranceInSeconds = 60)
+    Boolean TryValidate(TotpKey key, String clientTotp, out Int64 matchedTimeStep, Int32 timeToleranceInSeconds = 60)
+    Boolean Validate(String accountSecretKey, Int32 clientTotp, Int32 timeToleranceInSeconds = 60)
+    Boolean Validate(String accountSecretKey, String clientTotp, Int32 timeToleranceInSeconds = 60)
+    Boolean Validate(TotpKey key, String clientTotp, Int32 timeToleranceInSeconds = 60)
+    TotpResult Verify(TotpKey key, String clientTotp, Int64? lastUsedTimeStep, Int32 timeToleranceInSeconds = 60)
+class TotpAuthSharp.Models.QrCodeImage : IQrCodeImage
+    Byte[] Bytes { get; }
+    String DataUri { get; }
+    new(Byte[] bytes)
+struct TotpAuthSharp.Models.TotpResult
+    Boolean IsValid { get; }
+    Int64 TimeStep { get; }
+    TotpStatus Status { get; }
+    new(TotpStatus status, Int64 timeStep = -1)
+class TotpAuthSharp.Models.TotpSetup : ITotpSetup
+    Byte[] QrCodeImageBytes { get; }
+    String ManualSetupKey { get; }
+    String QrCodeImage { get; }
+    String SetupUri { get; }
+    new(String manualSetupKey, Byte[] imageBytes)
+    new(String manualSetupKey, Byte[] imageBytes, String setupUri)
+class TotpAuthSharp.Models.TotpSetupOptions
+    Boolean IncludeIssuerInLabel { get; init; }
+    Int32 QrCodeHeight { get; init; }
+    Int32 QrCodeWidth { get; init; }
+    new()
+enum TotpAuthSharp.Models.TotpStatus
+    const TotpStatus AlreadyUsed = 2
+    const TotpStatus Invalid = 0
+    const TotpStatus Valid = 1
+static class TotpAuthSharp.RecoveryCodes
+    const Int32 DefaultCount = 10
+    static Boolean TryMatch(String code, IEnumerable<String> hashes, out String matchedHash)
+    static IReadOnlyList<String> Generate(Int32 count = 10)
+    static String Hash(String code)
+class TotpAuthSharp.TotpGenerator : ITotpGenerator
+    IEnumerable<Int32> GetValidTotps(String accountSecretKey, TimeSpan timeTolerance)
+    Int32 Generate(String accountSecretKey)
+    Int32 Generate(String accountSecretKey, Int64 timeStep)
+    Int32 Generate(TotpKey key, Int64 timeStep)
+    Int64 GetCurrentTimeStep()
+    String GenerateCode(String accountSecretKey)
+    String GenerateCode(TotpKey key)
+    new()
+    new(TimeProvider timeProvider)
+struct TotpAuthSharp.TotpKey : IEquatable<TotpKey>
+    Boolean Equals(Object obj)
+    Boolean Equals(TotpKey other)
+    Int32 GetHashCode()
+    String ToBase32()
+    String ToSetupUri(String issuer, String accountIdentity, Boolean includeIssuerInLabel = True)
+    String ToString()
+    static Boolean TryFromBase32(String base32, out TotpKey key)
+    static Boolean op_Equality(TotpKey left, TotpKey right)
+    static Boolean op_Inequality(TotpKey left, TotpKey right)
+    static TotpKey FromAccountSecretKey(String accountSecretKey)
+    static TotpKey FromBase32(String base32)
+    static TotpKey Generate(Int32 byteLength = 20)
+static class TotpAuthSharp.TotpSecret
+    const Int32 DefaultByteLength = 20
+    const Int32 MinimumByteLength = 16
+    static String Generate(Int32 byteLength = 20)
+class TotpAuthSharp.TotpSetupGenerator : ITotpSetupGenerator
+    ITotpSetup Generate(String issuer, String accountIdentity, String accountSecretKey, Int32 qrCodeWidth = 300, Int32 qrCodeHeight = 300)
+    ITotpSetup Generate(String issuer, String accountIdentity, TotpKey key, TotpSetupOptions options = null)
+    new()
+    new(IQrCodeGenerator qrCodeGenerator)
+    new(IQrCodeGenerator qrCodeGenerator, IQrCodeDownloader qrCodeDownloader)
+class TotpAuthSharp.TotpValidator : ITotpValidator
+    Boolean TryValidate(String accountSecretKey, Int32 clientTotp, out Int64 matchedTimeStep, Int32 timeToleranceInSeconds = 60)
+    Boolean TryValidate(String accountSecretKey, String clientTotp, out Int64 matchedTimeStep, Int32 timeToleranceInSeconds = 60)
+    Boolean TryValidate(TotpKey key, String clientTotp, out Int64 matchedTimeStep, Int32 timeToleranceInSeconds = 60)
+    Boolean Validate(String accountSecretKey, Int32 clientTotp, Int32 timeToleranceInSeconds = 60)
+    Boolean Validate(String accountSecretKey, String clientTotp, Int32 timeToleranceInSeconds = 60)
+    Boolean Validate(TotpKey key, String clientTotp, Int32 timeToleranceInSeconds = 60)
+    TotpResult Verify(TotpKey key, String clientTotp, Int64? lastUsedTimeStep, Int32 timeToleranceInSeconds = 60)
+    new(ITotpGenerator totpGenerator)
