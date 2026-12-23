@@ -59,11 +59,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <PackageReference Include="SkiaSharp" Version="4.152.1" />
-	  <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.152.1" />
+	  <PackageReference Include="SkiaSharp" Version="4.159.0" />
+	  <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
 	  <PackageReference Include="SkiaSharp.QrCode" Version="1.2.0" />
 	  <PackageReference Include="ZXing.Net" Version="0.16.11" />
-	  <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" Version="0.16.24" />
+	  <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" Version="0.16.25" />
 	</ItemGroup>
 
 	<ItemGroup>
