@@ -1,19 +1,32 @@
 # Publishes the package when a version tag (for example v3.0.0) is pushed. See RELEASING.md.
+# Start it by hand to publish a tag that already exists, for example after a failed release.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish, for example v3.1.0
+        required: true
+        type: string
 
 permissions:
   contents: write   # create the GitHub release
   packages: write   # push to GitHub Packages
+  id-token: write   # prove to nuget.org that this is the trusted workflow
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
@@ -24,8 +37,8 @@ jobs:
         id: version
         run: |
           version=$(dotnet msbuild TotpAuthSharp/TotpAuthSharp.csproj -getProperty:Version)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match the project version $version in TotpAuthSharp.csproj."
+          if [ "v$version" != "$RELEASE_TAG" ]; then
+            echo "::error::Tag $RELEASE_TAG does not match the project version $version in TotpAuthSharp.csproj."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -47,14 +60,18 @@ jobs:
           name: packages
           path: artifacts/
 
+      # Trusted publishing: nuget.org checks this workflow's identity and returns a key that lasts one hour,
+      # so there is no stored key to expire or leak.
+      - name: Sign in to nuget.org
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Push to nuget.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error::The NUGET_API_KEY repository secret is not set. See RELEASING.md."
-            exit 1
-          fi
           # The matching .snupkg symbols package is pushed automatically alongside the .nupkg.
           dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
@@ -69,9 +86,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" artifacts/* --clobber
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" artifacts/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" artifacts/* --verify-tag \
+            gh release create "$RELEASE_TAG" artifacts/* --verify-tag \
               --title "TotpAuthSharp ${{ steps.version.outputs.version }}" --generate-notes
           fi
