@@ -19,7 +19,7 @@ Plain words, British spelling in prose, and the same word for the same thing eve
 | Kind | Rule | Examples |
 |---|---|---|
 | TOTP concepts | Start with `Totp` | `TotpKey`, `TotpResult` |
-| Other concepts | Name the thing itself | `RecoveryCodes` |
+| Other concepts | Name the thing itself. Approved so far: `QrCode`, `RecoveryCode` | `RecoveryCodes` |
 | Interfaces | `I` + the name of the default class | `ITotpValidator` |
 | Settings for a method | End with `Options`; properties use `init` and have defaults | `TotpSetupOptions` |
 | Outcome of a check | End with `Result`, with a `Status` enum if there are more than two outcomes. The default value must mean "not accepted" | `TotpResult`, `TotpStatus` |
@@ -40,7 +40,9 @@ Plain words, British spelling in prose, and the same word for the same thing eve
 | Prefix | Meaning | Example |
 |---|---|---|
 | `Generate` | Creates something new, or a code | `TotpKey.Generate` |
-| `From...` | Reads another format; throws if it is invalid | `TotpKey.FromBase32` |
+| `Get...` | Works out a current value | `ITotpGenerator.GetCurrentTimeStep` |
+| `Hash` | One-way hash, safe to store | `RecoveryCodes.Hash` |
+| `From...` | Static. Reads another format; throws if it is invalid | `TotpKey.FromBase32` |
 | `To...` | Converts to another format | `TotpKey.ToBase32` |
 | `Validate` | Is it right? Returns `bool` | `ITotpValidator.Validate` |
 | `Verify` | Full check. Returns a `Result` | `ITotpValidator.Verify` |
@@ -61,9 +63,25 @@ Plain words, British spelling in prose, and the same word for the same thing eve
 | `matched...` | What a `Try...` method found |
 | `Is...`, `Include...` | `bool` properties |
 
+Also approved: `base32`, `byteLength`, `bytes`, `code`, `content`, `count`, `hashes`, `height`, `imageBytes`, `includeIssuerInLabel`, `lastUsedTimeStep`, `manualSetupKey`, `matchedHash`, `matchedTimeStep`, `options`, `qrCodeGenerator`, `qrCodeHeight`, `qrCodeWidth`, `services`, `setupUri`, `status`, `timeProvider`, `timeTolerance`, `totpGenerator`, `width`.
+
 Put the unit in the name when the type does not say it (`InSeconds`, `ByteLength`). Write abbreviations as words: `Totp`, `Uri`, `QrCode`.
 
 Some older names do not follow every rule. They stay as they are.
+
+### How this is measured
+
+`PublicApiTests` runs in every CI job, and a pull request cannot be merged while it fails unless an administrator overrides it.
+
+| Checked by a test | Left to the reviewer |
+|---|---|
+| Any change to a public name, signature or default value | Whether a new word is a good one |
+| Type, method and parameter names use the approved words | Whether the name describes what the member really does |
+| `Validate`, `Verify`, `Try...`, `From...`, `To...` and `Add...` have the right shape | Clear, plain wording in comments |
+| Namespaces, `Options`, `Result` and `bool` property rules | The security rules below |
+| New interface members have a default; new methods take a `TotpKey` | |
+
+To use a new word, add it to this page and to the lists in `PublicApiTests` in the same pull request, and explain why no approved word fits.
 
 ## Security
 
@@ -79,4 +97,3 @@ Some older names do not follow every rule. They stay as they are.
 3. Give every public member an XML comment, and test new behaviour, including with an implementation that lacks the new members.
 4. Add the change to "What's New" in `README.md`.
 
-`PublicApiTests` checks the rules that can be automated. The rest are for the reviewer.

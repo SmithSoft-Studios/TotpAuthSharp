@@ -28,6 +28,110 @@ public class PublicApiTests
         "ITotpValidator.Validate"
     ];
 
+    // The approved words. To use a new one, add it here and to CONTRIBUTING.md in the same pull request.
+    private static readonly string[] TypeWords = ["Totp", "QrCode", "RecoveryCode"];
+
+    private static readonly string[] MethodWords = ["Generate", "Get", "From", "To", "Hash", "Validate", "Verify", "Try", "Add"];
+
+    private static readonly string[] ParameterNames =
+    [
+        "accountIdentity", "accountSecretKey", "base32", "byteLength", "bytes", "clientTotp", "code", "content", "count",
+        "hashes", "height", "imageBytes", "includeIssuerInLabel", "issuer", "key", "lastUsedTimeStep", "manualSetupKey",
+        "matchedHash", "matchedTimeStep", "options", "qrCodeGenerator", "qrCodeHeight", "qrCodeWidth", "services",
+        "setupUri", "status", "timeProvider", "timeStep", "timeTolerance", "timeToleranceInSeconds", "totpGenerator", "width"
+    ];
+
+    // Published before the rules, so they stay. These lists must never grow.
+    private static readonly string[] OlderTypes = ["HttpQrCodeDownloader", "IQrCodeDownloader"];
+
+    private static readonly string[] MethodsTakingAnAccountSecretKey =
+    [
+        "ITotpGenerator.Generate", "ITotpGenerator.Generate", "ITotpGenerator.GenerateCode", "ITotpGenerator.GetValidTotps",
+        "ITotpSetupGenerator.Generate", "ITotpValidator.TryValidate", "ITotpValidator.TryValidate",
+        "ITotpValidator.Validate", "ITotpValidator.Validate", "TotpKey.FromAccountSecretKey"
+    ];
+
+    [Fact]
+    public void TypeNames_UseTheApprovedWords()
+    {
+        Assert.All(PublicTypes, type => Assert.True(TypeWords.Any(type.Name.Contains),
+            $"{type.Name} uses none of the approved words: {string.Join(", ", TypeWords)}."));
+    }
+
+    [Fact]
+    public void MethodNames_StartWithAnApprovedWord()
+    {
+        Assert.All(RuledMethods(), m => Assert.True(MethodWords.Any(word => StartsWithWord(m.Name, word)),
+            $"{m.DeclaringType!.Name}.{m.Name} does not start with an approved word: {string.Join(", ", MethodWords)}."));
+    }
+
+    [Fact]
+    public void ParameterNames_AreApproved()
+    {
+        var parameters = RuledMethods().Cast<MethodBase>()
+            .Concat(PublicTypes.Where(t => !OlderTypes.Contains(t.Name)).SelectMany(t => t.GetConstructors()))
+            .SelectMany(m => m.GetParameters())
+            .Where(p => p.Name != "qrCodeDownloader"); // the obsolete constructor
+
+        Assert.All(parameters, p => Assert.True(ParameterNames.Contains(p.Name),
+            $"{p.Member.DeclaringType!.Name}.{p.Member.Name} has a parameter called {p.Name}, which is not an approved name."));
+    }
+
+    [Fact]
+    public void MethodWords_KeepTheirMeaning()
+    {
+        Assert.All(RuledMethods(), m =>
+        {
+            if (StartsWithWord(m.Name, "Validate"))
+                Assert.Equal(typeof(bool), m.ReturnType);
+            if (StartsWithWord(m.Name, "Verify"))
+                Assert.EndsWith("Result", m.ReturnType.Name);
+            if (StartsWithWord(m.Name, "From"))
+                Assert.True(m.IsStatic && m.ReturnType == m.DeclaringType, $"{m.Name} must be static and return its own type.");
+            if (StartsWithWord(m.Name, "To"))
+                Assert.False(m.IsStatic, $"{m.Name} must convert the object it is called on.");
+            if (StartsWithWord(m.Name, "Add"))
+                Assert.True(m.IsDefined(typeof(ExtensionAttribute)), $"{m.Name} must be an extension method.");
+        });
+    }
+
+    [Fact]
+    public void NewMethods_TakeATotpKey_NotAString()
+    {
+        // Overrides in the default classes are the interface's responsibility.
+        var actual = PublicTypes.Where(t => t.IsInterface || !t.GetInterfaces().Any(i => i.Name.StartsWith("ITotp")))
+            .SelectMany(PublicMethods)
+            .Where(m => m.GetParameters().Any(p => p.Name == "accountSecretKey"))
+            .Select(m => $"{m.DeclaringType!.Name}.{m.Name}");
+
+        Assert.Equal(MethodsTakingAnAccountSecretKey, actual.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void OptionsResultsAndProperties_FollowTheRules()
+    {
+        Assert.All(PublicTypes.Where(t => t.Name.EndsWith("Options")), t =>
+        {
+            Assert.NotNull(t.GetConstructor([]));
+            Assert.All(t.GetProperties(), p => Assert.True(p.SetMethod is { } set && IsInit(set), $"{t.Name}.{p.Name} must use init."));
+        });
+        Assert.All(PublicTypes.Where(t => t.Name.EndsWith("Result")), t =>
+        {
+            Assert.True(t.IsValueType, $"{t.Name} must be a struct, so a missing result means not accepted.");
+            Assert.Equal(false, t.GetProperty("IsValid")?.GetValue(Activator.CreateInstance(t)));
+        });
+        Assert.All(PublicTypes.SelectMany(t => t.GetProperties()).Where(p => p.PropertyType == typeof(bool)),
+            p => Assert.Matches("^(Is|Include)[A-Z]", p.Name));
+    }
+
+    [Fact]
+    public void ApprovedWords_AreAllInTheStandard()
+    {
+        var standard = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "CONTRIBUTING.md"));
+
+        Assert.All(MethodWords.Concat(ParameterNames).Concat(TypeWords), word => Assert.Contains($"`{word}", standard));
+    }
+
     [Fact]
     public void PublicApi_MatchesTheRecordedList()
     {
@@ -90,6 +194,13 @@ public class PublicApiTests
                 Assert.Equal(("timeToleranceInSeconds", 60), (p.Name, p.DefaultValue));
         });
     }
+
+    private static IEnumerable<MethodInfo> RuledMethods() => PublicTypes.Where(t => !OlderTypes.Contains(t.Name))
+        .SelectMany(PublicMethods)
+        .Where(m => !m.IsSpecialName && m.GetBaseDefinition().DeclaringType != typeof(object) && m.Name != nameof(Equals));
+
+    private static bool StartsWithWord(string name, string word) =>
+        name.StartsWith(word, StringComparison.Ordinal) && (name.Length == word.Length || !char.IsLower(name[word.Length]));
 
     private static IEnumerable<MethodInfo> PublicMethods(Type type) =>
         type.GetMethods(Declared).Where(m => m.IsPublic && !m.IsDefined(typeof(CompilerGeneratedAttribute)));
