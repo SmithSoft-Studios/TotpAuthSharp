@@ -5,7 +5,7 @@
 [![CI](https://github.com/SmithSoft-Studios/TotpAuthSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/SmithSoft-Studios/TotpAuthSharp/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/SmithSoft-Studios/TotpAuthSharp/blob/main/LICENSE)
 
-.NET 10 library for generating and validating time-based one-time password (TOTP) authentication, compatible with Google Authenticator, Microsoft Authenticator and other RFC 6238 apps.
+A library for generating and validating time-based one-time password (TOTP) authentication on .NET 10 and .NET 11, compatible with Google Authenticator, Microsoft Authenticator and other RFC 6238 apps.
 
 **Website:** [totpauthsharp.smithsoft.co.za](https://totpauthsharp.smithsoft.co.za/)
 
@@ -48,6 +48,7 @@ Everything here is an addition. Code written for 3.0 behaves the same, and enrol
 - **Setup link for web front ends.** `TotpSetup.SetupUri` and `TotpKey.ToSetupUri` give the `otpauth://` link, so a React, Angular or mobile app can draw its own QR code. See [sample 8](#8-react-angular-and-other-web-front-ends).
 - **`TryValidate` accepts the code as text**, so replay protection no longer needs the code parsed first.
 - **Issuer in the account label.** Setups made from a `TotpKey` show as "My App:jane@example.com", the form authenticator apps recommend, and keep spaces in the account name. Setups made from a string secret are unchanged.
+- **Tested on .NET 11.** The package is still built for .NET 10, and .NET 11 apps can use it as it is.
 - **The obsolete downloader types stay.** They were due to be removed in 4.0; they are now kept so existing code still compiles.
 
 ### Moving to TotpKey
@@ -142,7 +143,7 @@ Manual entry (.csproj)
 
 ## Platform support
 
-The package targets .NET 10 and runs on Windows, macOS and Linux. Linux support includes Alpine (musl) and Debian/Ubuntu (glibc) on x64 and ARM64.
+The package targets .NET 10, works in .NET 10 and .NET 11 apps, and runs on Windows, macOS and Linux. Linux support includes Alpine (musl) and Debian/Ubuntu (glibc) on x64 and ARM64.
 
 No extra NuGet packages or system libraries are needed. The Linux native library is included and does not require `libfontconfig`. Version 3.0.0 was tested on the `mcr.microsoft.com/dotnet/aspnet:10.0-alpine`, `sdk:10.0-alpine` and `sdk:10.0` images.
 
