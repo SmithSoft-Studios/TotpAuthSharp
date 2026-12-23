@@ -5,7 +5,7 @@ namespace TotpAuthSharp.Interface;
 /// <summary>
 ///     Downloads a QR code image from a remote endpoint (for example quickchart.io).
 /// </summary>
-[Obsolete("No longer used by TotpAuthSharp: GenerateFromWeb was removed in 3.0. This type will be removed in 4.0.")]
+[Obsolete("No longer used by TotpAuthSharp: GenerateFromWeb was removed in 3.0. It is kept so existing code still compiles.")]
 public interface IQrCodeDownloader
 {
     /// <summary>

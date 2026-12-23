@@ -114,6 +114,83 @@ public class CustomImplementationTests
         Assert.Contains(nameof(ValidatorWrittenFor2x), exception.Message);
     }
 
+    [Fact]
+    public void ImplementationsWithoutTotpKey_GetAClearError()
+    {
+        var key = TotpKey.Generate();
+        ITotpGenerator generator = new GeneratorWrittenFor2x(42);
+        ITotpValidator validator = new ValidatorWrittenFor2x();
+        ITotpSetupGenerator setupGenerator = new SetupGeneratorWrittenFor2x();
+
+        Assert.Contains(nameof(GeneratorWrittenFor2x), Assert.Throws<NotSupportedException>(() => generator.Generate(key, 1)).Message);
+        Assert.Throws<NotSupportedException>(() => generator.GenerateCode(key));
+        Assert.Contains(nameof(ValidatorWrittenFor2x), Assert.Throws<NotSupportedException>(() => validator.Validate(key, "000042")).Message);
+        Assert.Contains(nameof(SetupGeneratorWrittenFor2x),
+            Assert.Throws<NotSupportedException>(() => setupGenerator.Generate("My App", "jane", key)).Message);
+        Assert.Null(setupGenerator.Generate("My App", "jane", Secret).SetupUri);
+    }
+
+    [Fact]
+    public void ValidatorWrittenFor30_GetsTextCodesWithTheTimeStep()
+    {
+        ITotpValidator validator = new ValidatorWrittenFor30();
+
+        Assert.True(validator.TryValidate(Secret, "000 042", out var matchedTimeStep));
+        Assert.Equal(CurrentStep, matchedTimeStep);
+        Assert.False(validator.TryValidate(Secret, "42", out matchedTimeStep));
+        Assert.Equal(-1, matchedTimeStep);
+    }
+
+    [Fact]
+    public void GeneratorWithTotpKeySupport_GetsGenerateCode_AndWorksWithTheValidator()
+    {
+        var key = TotpKey.Generate();
+        ITotpGenerator generator = new GeneratorWithTotpKey();
+
+        Assert.Equal("001005", generator.GenerateCode(key));
+        Assert.True(new TotpValidator(generator).TryValidate(key, "001003", out var matchedTimeStep));
+        Assert.Equal(CurrentStep - 2, matchedTimeStep);
+    }
+
+    private sealed class GeneratorWithTotpKey : ITotpGenerator
+    {
+        public int Generate(string accountSecretKey) => throw new InvalidOperationException();
+
+        public IEnumerable<int> GetValidTotps(string accountSecretKey, TimeSpan timeTolerance) => throw new InvalidOperationException();
+
+        public int Generate(TotpKey key, long timeStep) => CustomGenerator.CodeFor(timeStep);
+
+        public long GetCurrentTimeStep() => CurrentStep;
+    }
+
+    // Only the members that existed in 3.0. Do not add members here to make a build pass.
+    private sealed class ValidatorWrittenFor30 : ITotpValidator
+    {
+        public bool Validate(string accountSecretKey, int clientTotp, int timeToleranceInSeconds = 60) => clientTotp == 42;
+
+        public bool TryValidate(string accountSecretKey, int clientTotp, out long matchedTimeStep, int timeToleranceInSeconds = 60)
+        {
+            matchedTimeStep = clientTotp == 42 ? CurrentStep : -1;
+            return clientTotp == 42;
+        }
+    }
+
+    // Only the members that existed in 2.x. Do not add members here to make a build pass.
+    private sealed class SetupGeneratorWrittenFor2x : ITotpSetupGenerator
+    {
+        public ITotpSetup Generate(string issuer, string accountIdentity, string accountSecretKey, int qrCodeWidth = 300, int qrCodeHeight = 300) =>
+            new SetupWrittenFor2x();
+    }
+
+    private sealed class SetupWrittenFor2x : ITotpSetup
+    {
+        public string QrCodeImage => "";
+
+        public byte[] QrCodeImageBytes => [];
+
+        public string ManualSetupKey => "";
+    }
+
     // Implements every member, with an easily predicted code for each time step.
     private sealed class CustomGenerator : ITotpGenerator
     {
