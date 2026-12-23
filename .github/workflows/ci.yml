@@ -1,10 +1,11 @@
-# Builds and tests every pull request and every push to main or a release branch.
+# Builds and tests every pull request and every push to main or a release branch. Can also be started by hand.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main, 'release/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
